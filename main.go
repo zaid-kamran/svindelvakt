@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strings"
 )
 
@@ -83,9 +84,10 @@ func runML(message string) Verdict {
 	payload := map[string]string{"message": message}
 	jsonData, _ := json.Marshal(payload)
 
-	resp, err := http.Post("http://localhost:8082/api/analyze", "application/json", bytes.NewBuffer(jsonData))
+	// CHANGED: Point to the live Python ML service on Render
+	resp, err := http.Post("https://svindelvakt.onrender.com/api/analyze", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		return Verdict{IsScam: false, Score: 0, Method: "Classic ML", Reasons: []string{"ML service offline (Check Python terminal)"}}
+		return Verdict{IsScam: false, Score: 0, Method: "Classic ML", Reasons: []string{"ML service offline (Check Render logs)"}}
 	}
 	defer resp.Body.Close()
 
@@ -118,7 +120,8 @@ Schema:
 
 	resp, err := http.Post("http://localhost:11434/api/generate", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		return Verdict{IsScam: false, Score: 0, Method: "Local LLM", Reasons: []string{"Ollama offline"}}
+		// Gracefully handle Ollama being offline on the cloud
+		return Verdict{IsScam: false, Score: 0, Method: "Local LLM", Reasons: []string{"Ollama offline (AI only works locally)"}}
 	}
 	defer resp.Body.Close()
 
@@ -155,7 +158,7 @@ Schema:
 
 // --- Week 4: Main Analyze Handler ---
 func analyzeHandler(w http.ResponseWriter, r *http.Request) {
-	enableCORS(w) // <-- ADDED THIS
+	enableCORS(w)
 	if r.Method == http.MethodOptions {
 		return
 	}
@@ -182,7 +185,7 @@ func analyzeHandler(w http.ResponseWriter, r *http.Request) {
 
 // --- Week 5: Attack Tester Handler ---
 func attackHandler(w http.ResponseWriter, r *http.Request) {
-	enableCORS(w) // <-- ADDED THIS
+	enableCORS(w)
 	if r.Method == http.MethodOptions {
 		return
 	}
@@ -213,7 +216,7 @@ Original message: "%s"`, req.Message)
 
 	resp, err := http.Post("http://localhost:11434/api/generate", "application/json", bytes.NewBuffer(jsonData))
 	if err != nil {
-		http.Error(w, "Failed to reach Ollama", http.StatusInternalServerError)
+		http.Error(w, "AI attack tester is only available locally. Ollama is offline.", http.StatusInternalServerError)
 		return
 	}
 	defer resp.Body.Close()
@@ -244,6 +247,12 @@ Original message: "%s"`, req.Message)
 func main() {
 	http.HandleFunc("/api/analyze", analyzeHandler)
 	http.HandleFunc("/api/attack", attackHandler)
-	fmt.Println("🚀 SvindelVakt Experiment Server starting on http://localhost:8081")
-	http.ListenAndServe(":8081", nil)
+
+	// CHANGED: Use dynamic port for Render deployment
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8081" // Fallback for local development
+	}
+	fmt.Printf("🚀 SvindelVakt Experiment Server starting on port %s\n", port)
+	http.ListenAndServe("0.0.0.0:"+port, nil)
 }
