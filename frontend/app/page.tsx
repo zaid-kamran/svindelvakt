@@ -62,26 +62,49 @@ export default function Home() {
     }
   };
 
-  const VerdictCard = ({ title, verdict }: { title: string; verdict: Verdict }) => (
-    <div className={`p-6 rounded-xl border-2 ${verdict.is_scam ? 'border-red-500 bg-red-500/10' : 'border-green-500 bg-green-500/10'}`}>
-      <div className="flex justify-between items-center mb-4">
-        <h3 className="text-xl font-bold text-white">{title}</h3>
-        <span className={`px-3 py-1 rounded-full text-sm font-bold ${verdict.is_scam ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}`}>
-          {verdict.is_scam ? "SCAM" : "LEGIT"}
-        </span>
+  // --- UPDATED VERDICT CARD ---
+  const VerdictCard = ({ title, verdict }: { title: string; verdict: Verdict }) => {
+    // Check if the AI is offline based on the reason message
+    const isOffline = verdict.reasons?.some(r => r.toLowerCase().includes("offline")) || false;
+
+    return (
+      <div className={`p-6 rounded-xl border-2 ${
+        isOffline 
+          ? 'border-gray-600 bg-gray-800' 
+          : verdict.is_scam 
+            ? 'border-red-500 bg-red-500/10' 
+            : 'border-green-500 bg-green-500/10'
+      }`}>
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-xl font-bold text-white">{title}</h3>
+          <span className={`px-3 py-1 rounded-full text-sm font-bold ${
+            isOffline 
+              ? 'bg-gray-600 text-white' 
+              : verdict.is_scam 
+                ? 'bg-red-500 text-white' 
+                : 'bg-green-500 text-white'
+          }`}>
+            {isOffline ? "NOT RUN" : verdict.is_scam ? "SCAM" : "LEGIT"}
+          </span>
+        </div>
+        
+        {/* Hide the score if the AI is offline */}
+        {!isOffline && (
+          <div className="text-4xl font-black mb-4 text-white">
+            {verdict.score}<span className="text-lg text-gray-400">/100</span>
+          </div>
+        )}
+        
+        <div className="space-y-2">
+          {verdict.reasons?.map((reason, i) => (
+            <p key={i} className="text-sm text-gray-300 flex items-start">
+              <span className="mr-2">•</span> {reason}
+            </p>
+          ))}
+        </div>
       </div>
-      <div className="text-4xl font-black mb-4 text-white">
-        {verdict.score}<span className="text-lg text-gray-400">/100</span>
-      </div>
-      <div className="space-y-2">
-        {verdict.reasons?.map((reason, i) => (
-          <p key={i} className="text-sm text-gray-300 flex items-start">
-            <span className="mr-2">•</span> {reason}
-          </p>
-        ))}
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <main className="min-h-screen bg-gray-900 text-white p-10 font-sans">
