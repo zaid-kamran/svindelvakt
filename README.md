@@ -46,6 +46,7 @@ When Norwegian scams were translated into English, **rules dropped to 0%**, **cl
 <br/>
 
 ## 🖥️ Demo output
+<img width="1145" height="719" alt="image" src="https://github.com/user-attachments/assets/5812695e-88a4-420e-b991-20910c23eb73" />
 
 Input, a fake Vipps message:
 
