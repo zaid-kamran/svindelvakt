@@ -48,7 +48,7 @@ When Norwegian scams were translated into English, **rules dropped to 0%**, **cl
 ## 📸 Screenshots
 
 ### Live analysis
-Paste a Norwegian SMS and each detector returns its own verdict, a score and the reasons.
+
 
 <img width="1240" height="751" alt="image" src="https://github.com/user-attachments/assets/75c0efd4-fa7e-4a26-9dae-152e759e4580" />
 
