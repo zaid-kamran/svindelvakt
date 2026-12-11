@@ -1,6 +1,4 @@
-<div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=waving&color=0:ec4899,100:8b5cf6&height=200&section=header&text=SvindelVakt&fontSize=70&fontColor=ffffff&fontAlignY=38&desc=Norwegian%20Scam%20Detection%20%26%20AI%20Security%20Research&descAlignY=60&descSize=18" alt="SvindelVakt banner"/>
 
 <a href="https://github.com/zaid-kamran/svindelvakt">
   <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&pause=1200&color=8B5CF6&center=true&vCenter=true&width=700&lines=Which+method+catches+Norwegian+scams+best%3F;Rules+vs.+Machine+Learning+vs.+Local+AI.;And+where+does+each+one+break%3F" alt="Typing animation"/>
