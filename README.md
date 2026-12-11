@@ -10,6 +10,7 @@
 
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikit-learn&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)
 ![Ollama](https://img.shields.io/badge/Ollama-000000?style=for-the-badge&logo=ollama&logoColor=white)
@@ -17,7 +18,7 @@
 ![Status](https://img.shields.io/badge/status-active-success?style=flat-square)
 ![Made in Norway](https://img.shields.io/badge/made%20in-Norway%20🇳🇴-ef4444?style=flat-square)
 
-[**🌐 Live Demo**](https://svindelvakt.vercel.app) &nbsp;•&nbsp; [**🔬 Results**](#-results) &nbsp;•&nbsp; [**🚀 Quick Start**](#-quick-start) &nbsp;•&nbsp; [**🔌 API**](#-rest-api)
+[**🌐 Live Demo**](https://svindelvakt.vercel.app) &nbsp;•&nbsp; [**📸 Screenshots**](#-screenshots) &nbsp;•&nbsp; [**🔬 Results**](#-results) &nbsp;•&nbsp; [**🚀 Quick Start**](#-quick-start) &nbsp;•&nbsp; [**🔌 API**](#-rest-api)
 
 </div>
 
@@ -26,50 +27,61 @@
 ## 🎯 Why SvindelVakt?
 
 > [!IMPORTANT]
-> Most scam filters are built for English. Norwegian scams use local brands (Vipps, BankID, Posten, NAV), local phrasing and local timing, and scammers can translate or reword a message to slip past filters.
+> Most scam filters are built for English. Norwegian scams use local brands (Vipps, BankID, Posten, NAV), local phrasing and local timing, and a scammer can translate or reword a message to slip past a filter.
 
-SvindelVakt is a **research project**, not just another detector. It runs three detection methods side by side on the same message and measures where each one fails.
+SvindelVakt is an **interactive experiment** that compares hardcoded rules, machine learning and a local AI against Norwegian SMS scams. It runs three detection methods on the same message and shows where each one fails.
 
 **Research question:**
 > Which method catches Norwegian scams best: hand-written rules, classic ML, or a local LLM? And what happens when the scam is reworded?
 
 | # | Method | Implementation | Idea |
 |---|---|---|---|
-| 1 | 📏 **Rules** | Go | Fake URLs, urgency words, brand impersonation |
+| 1 | 📏 **Rules** | Go | Suspicious URLs, urgency language, brand impersonation |
 | 2 | 📊 **Classic ML** | Python, TF-IDF + Logistic Regression | Learns word patterns from labeled Norwegian messages |
 | 3 | 🧠 **Local LLM** | Ollama, Qwen 2.5 (1.5B) | Judges the *intent* of the message |
+
+### ⚡ Key finding
+When Norwegian scams were translated into English, **rules dropped to 0%**, **classic ML to 57%**, and the **local LLM kept 85%**. Methods that depend on exact vocabulary break when the language changes. The LLM held up better because it reads intent.
+
+<br/>
+
+## 📸 Screenshots
+
+### Live analysis
+Paste a Norwegian SMS and each detector returns its own verdict, a score and the reasons.
+
+<img width="1240" height="751" alt="image" src="https://github.com/user-attachments/assets/75c0efd4-fa7e-4a26-9dae-152e759e4580" />
+
+![Analysis result](docs/analysis.png)
+
+Each detector has three possible states: **scam**, **legit** and **not run**. A detector that did not run (for example the LLM when Ollama is offline) never counts as "legit".
 
 <br/>
 
 ## 🔬 Results
 
-**Dataset:** [N] Norwegian messages ([N] scam, [N] legitimate), anonymized. [X]% held out as a test set that was never used during development.
-
-### Baseline detection (original Norwegian messages)
-
-| Method | Precision | Recall | False-positive rate |
-|---|:---:|:---:|:---:|
-| Rules | [ ]% | [ ]% | [ ]% |
-| Classic ML | [ ]% | [ ]% | [ ]% |
-| Local LLM | [ ]% | [ ]% | [ ]% |
-
 ### Adversarial test: scams translated to English
 
-The **Attack Tester** uses the LLM to translate Norwegian scams into English and checks whether each detector still catches them.
+The **Attack Tester** uses an LLM to translate Norwegian scams into English, then checks whether each detector still flags them.
 
-| Method | Detection rate | Change |
-|---|:---:|:---:|
-| Rules | **0%** | Completely bypassed |
-| Classic ML | **57%** | Trained on Norwegian vocabulary only |
-| Local LLM | **85%** | Still recognized the phishing intent |
+| Method | Detection rate | What happened |
+|---|:---:|---|
+| 📏 Rules | **0%** | Completely bypassed: the keywords are Norwegian |
+| 📊 Classic ML | **57%** | Trained on Norwegian vocabulary only |
+| 🧠 Local LLM | **85%** | Still recognized the phishing intent |
 
-**Takeaway:** rules and word-frequency models depend on exact vocabulary, so they break when the language changes. The LLM reads the intent, which makes it more robust, but it is also the slowest and the least predictable of the three.
+<!-- PASTE SCREENSHOT: the attack tester results -->
+![Attack test result](docs/attack.png)
+
+**Takeaway:** rules and word-frequency models depend on exact vocabulary. The LLM is more robust, but it is also the slowest and the least predictable of the three.
 
 ### ⚠️ Limitations
-- The dataset is small, so these numbers show a trend, not a guarantee.
-- Only one attack type (translation) has been tested so far. Typos, polite tone and mixed language are still to do.
+- The test set is small, so the numbers show a trend, not a guarantee.
+- Only one attack type (translation) has been tested. Typos, polite tone and mixed language are still to do.
 - The LLM is a small 1.5B model. Larger models may behave differently.
-- The attack messages were generated by an LLM, and the LLM detector is also an LLM, which could favor it.
+- The attack messages were generated by an LLM and the LLM detector is also an LLM, which could favor it.
+- The ML model was trained only on Norwegian, so its drop on English is expected.
+- The LLM only runs locally, so the public demo cannot show its verdicts.
 
 <br/>
 
@@ -86,11 +98,11 @@ flowchart TD
     D -->|ML verdict| C
     C -->|Rules + ML verdict| B
     B -.->|Only if running locally| E[🧠 Ollama + Qwen 2.5<br/>localhost]
-    E -.->|LLM verdict| B
+    E -.->|LLM verdict or NOT RUN| B
 ```
 
 - **Cloud:** the Go API runs the rules and calls the Python ML service.
-- **Local:** the frontend detects whether Ollama is reachable on `localhost` and shows the LLM card only if it is. On the public demo, the LLM card shows a message instead.
+- **Local:** the frontend checks whether Ollama is reachable on `localhost`. If it is, the LLM card shows a verdict. If not, it shows **NOT RUN**.
 - **Cold starts:** the free Render tier sleeps when idle, so the first request can take up to a minute.
 
 <br/>
@@ -130,6 +142,12 @@ npm run dev                   # http://localhost:3000
 
 > On Windows, use `py` instead of `python` if `python` is not found.
 
+| Service | URL |
+|---|---|
+| 🖥️ Frontend | http://localhost:3000 |
+| ⚙️ Go API | http://localhost:8081 |
+| 🐍 ML service | http://localhost:8082 |
+
 <br/>
 
 ## 🔌 REST API
@@ -138,6 +156,14 @@ npm run dev                   # http://localhost:3000
 |:---:|---|---|
 | ![POST](https://img.shields.io/badge/POST-3b82f6?style=flat-square) | `/api/analyze` | Runs the rules and ML detectors on a message |
 | ![POST](https://img.shields.io/badge/POST-3b82f6?style=flat-square) | `/api/attack` | Rewrites a scam (e.g. translation) to test detector robustness |
+
+Every detector returns the same shape:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `verdict` | `"scam"`, `"legit"` or `"unavailable"` | The result. `unavailable` means the detector did not run |
+| `score` | number or `null` | 0 to 100, `null` when unavailable |
+| `reasons` | list of strings | Why the detector decided this |
 
 <details>
 <summary><b>📘 Example: analyze a message</b></summary>
@@ -148,12 +174,12 @@ curl -X POST http://localhost:8081/api/analyze \
   -d '{"message": "Din Vipps-konto er suspendert. Bekreft identiteten din innen 24 timer."}'
 ```
 
-Response (shape may differ, match it to your real output):
+Response shape (your exact scores will differ):
 
 ```json
 {
-  "rules": { "verdict": "scam", "reasons": ["urgency: 'innen 24 timer'", "brand: Vipps"] },
-  "ml":    { "verdict": "scam", "confidence": 0.97 }
+  "rules": { "verdict": "scam", "score": 60, "reasons": ["Mistenkelig URL", "Presserende språk"] },
+  "ml":    { "verdict": "scam", "score": 59, "reasons": ["Klassisk ML gjenkjente ordmønsteret som svindel."] }
 }
 ```
 </details>
@@ -161,16 +187,18 @@ Response (shape may differ, match it to your real output):
 <br/>
 
 ## 🔒 Data and Privacy
-- Messages in the dataset have names, phone numbers, account numbers and personal IDs removed before storage.
-- The test set is kept separate and is never used for tuning.
+- Names, phone numbers, account numbers and personal IDs are removed before a message is stored.
 - The public demo does not store the messages you paste.
+- The LLM runs on your own machine, so the message never leaves it.
 
 <br/>
 
 ## 🔮 Roadmap
 - [ ] Grow the dataset to 500+ real Norwegian messages
+- [ ] Baseline results table (precision, recall, false-positive rate)
 - [ ] More attack types: typos, polite tone, mixed Norwegian/English
 - [ ] Compare several LLM prompts and model sizes
+- [ ] Show ML results as "low confidence" below a threshold
 - [ ] Results dashboard with charts of all experiments
 - [ ] Automated tests and CI/CD
 
