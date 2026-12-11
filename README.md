@@ -52,7 +52,6 @@ When Norwegian scams were translated into English, **rules dropped to 0%**, **cl
 
 <img width="1240" height="751" alt="image" src="https://github.com/user-attachments/assets/75c0efd4-fa7e-4a26-9dae-152e759e4580" />
 
-![Analysis result](docs/analysis.png)
 
 Each detector has three possible states: **scam**, **legit** and **not run**. A detector that did not run (for example the LLM when Ollama is offline) never counts as "legit".
 
