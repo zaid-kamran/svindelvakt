@@ -29,21 +29,34 @@ export default function Home() {
 
     // Auto-detect local vs cloud deployment
     const isLocal = typeof window !== "undefined" && window.location.hostname === "localhost";
-    // We will use this Render URL after we deploy the backend
     const apiUrl = isLocal ? "http://localhost:8081" : "https://svindelvakt-backend.onrender.com";
 
+    // Retry logic to handle Render's 50-second cold start
+    const fetchWithRetry = async (url: string, options: RequestInit, retries = 4) => {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const res = await fetch(url, options);
+          if (res.ok) return res;
+        } catch (err) {
+          if (i === retries - 1) throw err;
+          // Wait 5 seconds before trying again
+          await new Promise((resolve) => setTimeout(resolve, 5000));
+        }
+      }
+    };
+
     try {
-      const res = await fetch(`${apiUrl}/api/analyze`, {
+      const res = await fetchWithRetry(`${apiUrl}/api/analyze`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ message }),
       });
 
-      if (!res.ok) throw new Error("Backend failed");
+      if (!res) throw new Error("Backend failed to respond");
       const data = await res.json();
       setResult(data);
     } catch (err: any) {
-      setError("Failed to reach backend. If testing locally, check your Go and Python servers.");
+      setError("Failed to reach backend. The server might be waking up from sleep. Please wait a moment and try again.");
     } finally {
       setLoading(false);
     }
@@ -94,7 +107,7 @@ export default function Home() {
             disabled={loading || !message}
             className="mt-4 w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-colors disabled:opacity-50"
           >
-            {loading ? "Analyzing..." : "Analyze Message"}
+            {loading ? "Waking up servers & analyzing (can take 50s)..." : "Analyze Message"}
           </button>
           {error && <p className="text-red-400 mt-2 text-center">{error}</p>}
         </div>
